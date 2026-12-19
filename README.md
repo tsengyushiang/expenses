@@ -219,6 +219,10 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the app and 
 3. Push to `main`.
 4. Complete step 3 above for your `github.io` domain.
 
+## Daily expense report by email
+
+A Google Apps Script can email you a summary of each day's expenses. Setup and the script are in [`apps-script/README.md`](apps-script/README.md).
+
 ## Install on your phone (Add to Home Screen)
 
 The app ships a web app manifest and icons (`public/manifest.webmanifest`, `public/icons/`), so it opens full-screen like a native app. There is no install button in the page. Use the browser menu:
