@@ -1,0 +1,15 @@
+import { createRouter, createWebHashHistory } from 'vue-router'
+
+export default createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    { path: '/', name: 'add', component: () => import('@/views/AddExpenseView.vue') },
+    { path: '/records', name: 'records', component: () => import('@/views/ExpenseListView.vue') },
+    {
+      path: '/records/:id',
+      name: 'record-detail',
+      component: () => import('@/views/ExpenseDetailView.vue'),
+      props: true,
+    },
+  ],
+})

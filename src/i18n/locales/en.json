@@ -1,0 +1,9 @@
+{
+  "appName": "Expenses",
+  "nav": { "add": "Add", "records": "Records" },
+  "auth": { "login": "Sign in with Google", "logout": "Sign out" },
+  "field": { "amount": "Amount (NTD)", "category": "Category", "date": "Date", "note": "Note", "createdAt": "Created at" },
+  "action": { "save": "Save", "edit": "Edit", "cancel": "Cancel", "delete": "Delete", "back": "Back" },
+  "message": { "saved": "Saved", "failed": "Failed", "confirmDelete": "Delete this record?", "empty": "No records yet", "notFound": "Record not found", "total": "Total" },
+  "category": { "food": "Food", "transport": "Transport", "shopping": "Shopping", "entertainment": "Entertainment", "housing": "Housing", "health": "Health", "other": "Other" }
+}
