@@ -11,7 +11,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
 
 // The 待分帳 part of one record, on its page: a checkbox, the split amounts recorded against it (any
-// number of them, stored in their own collection), and a 完成分帳 button.
+// number of them, stored in their own collection). Unticking the box is what finishes the split.
 const props = defineProps({ expense: { type: Object, required: true } })
 const emit = defineEmits(['changed'])
 const { t } = useI18n()
@@ -78,17 +78,7 @@ const failed = computed(() => [setPending, add, remove].find((a) => a.status.val
         <BaseButton :disabled="!canAdd || add.pending.value">{{ t('split.add') }}</BaseButton>
       </form>
 
-      <BaseButton
-        v-if="expense.splitPending"
-        type="button"
-        variant="primary"
-        class="justify-self-start"
-        :disabled="setPending.pending.value"
-        @click="setPending.run(false)"
-      >
-        {{ t('split.done') }}
-      </BaseButton>
-      <p v-else class="text-sm font-medium text-emerald-600">✓ {{ t('split.finished') }}</p>
+      <p v-if="!expense.splitPending" class="text-sm font-medium text-emerald-600">✓ {{ t('split.finished') }}</p>
 
       <p v-if="tooMuch" class="text-sm text-red-600">{{ t('split.tooMuch') }}</p>
       <p v-else-if="total" class="text-sm text-slate-500">

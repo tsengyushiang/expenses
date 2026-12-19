@@ -106,7 +106,6 @@
     "tooMuch": "分帳金額合計不能超過消費金額",
     "total": "分帳合計 {total} · 實際花費 {net}",
     "original": "原 {amount} · 扣 {deducted}",
-    "done": "完成分帳",
     "finished": "已完成分帳"
   }
 }
