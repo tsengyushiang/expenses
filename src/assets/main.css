@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
 @layer base {
+  /* No double-tap-to-zoom on touch screens; pinch-zoom still works. */
+  html,
+  body {
+    touch-action: manipulation;
+  }
+
   body {
     @apply bg-slate-100 text-slate-800 antialiased;
   }

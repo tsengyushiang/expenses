@@ -3,7 +3,7 @@
 A small expense tracker. Add a record with a form, browse records, and view, edit or delete each one.
 
 - **Stack:** Vue 3, Vite, Vue Router, vue-i18n, Tailwind CSS v4, Firebase (Auth + Firestore)
-- **Features:** NTD amounts, Chinese / English UI, responsive layout (desktop and mobile)
+- **Features:** NTD amounts, Traditional Chinese UI, responsive layout (desktop and mobile)
 - **Hosting:** GitHub Pages at `https://<your-github-username>.github.io/expenses/`
 
 ## Local development
@@ -106,16 +106,27 @@ Tap the sliders icon in the header (next to the language switch). It opens a sep
 - **Save form** stays on the page so you can keep editing. **Back** returns to the Add page.
 - **Reset to default** deletes your saved layout, returns to the Add page, and uses the built-in form.
 
-The records list and detail page follow the layout too. The list row shows the first dropdown or text field as its title, and the other filled-in fields after the date.
+The records list and detail page follow the layout too. A list row's title is its note (the first filled-in text field), falling back to the first dropdown such as the category when there is no note. The date and the other filled-in fields go on the smaller line below.
 
 ## Records page (monthly view)
 
-The **Records** page shows one month at a time. Use ‹ › or the month picker to move between months. The month is kept in the URL (`#/records?m=2026-11`), so it survives a reload and coming back from a record.
+The **Records** page shows one month at a time. Use ‹ › or the month picker to move between months, and **This month** to jump back to the current one (it is greyed out when you're already there). The month is kept in the URL (`#/records?m=2026-11`), so it survives a reload and coming back from a record.
 
-- **Summary:** the month's net total and record count, then one ranked bar list per dropdown field in your form layout (for example category and payment method). Hover a bar for its share of the month and its record count. Negative amounts (refunds) are subtracted and drawn in gray.
-- **List:** the month's records, newest first, each with a Delete button. Tap a row to open its detail page, and **Back** returns to that record's month.
+- **Summary:** the month's net total and record count, then one pie chart per dropdown field in your form layout (for example category and payment method). A legend beside each pie gives every slice's amount and share. At most six slices are drawn: the largest five plus a gray **Other**. Hover or focus a slice for its record count. Negative amounts (refunds) count toward the total but can't be a slice, so they are listed next to the pie.
+- **List:** the month's records, newest first. Each row has a color square matching its slice in the first pie (the first dropdown field, usually the category). Items folded into **Other** are gray, and refunds, which have no slice, get an empty square. Tap a row to open its detail page, where you can edit or delete it. **Back** returns to that record's month.
 - **Cost:** only the selected month is read from Firestore, so reads don't grow as your history does. The query filters on `date`, which needs no extra Firestore index.
 - **Grouping:** records belong to the month of their `date` field, the date shown on the record.
+
+## Search
+
+The **Search** page (magnifier icon in the nav) searches your whole history.
+
+- **Fuzzy:** a word still matches with a typo (`ikae` finds `ikea`), partial words match (`麥當` finds `麥當勞`), and case is ignored. Very short Chinese words must be exact, so `便堂` will not find `便當`.
+- **Several words:** separate them with spaces. All of them must match, and they can match different fields: `日常 房租` finds a 日常 record whose note says 房租.
+- **Numbers and dates are exact:** `8514`, `33,000`, `2026-12` and `2026/12/04` match amounts and dates as written, so `8514` does not also return `854`.
+- **What is searched:** every text and dropdown field of the form (as displayed), plus the amount and the date.
+- **Results:** best match first, with the match count and their total. 50 are shown at a time. The search text is in the URL (`#/search?q=...`), so opening a record and tapping **Back** returns to the same search.
+- **Cost:** Firestore has no text search, so the first visit reads the whole history (one read per record, about 3,100 now) and keeps it in memory. After that, typing costs nothing. Adding, editing or deleting a record clears the copy, and it also expires after 10 minutes, so the next visit reads it again.
 
 ## Environment variables
 
@@ -217,13 +228,13 @@ public/            manifest.webmanifest and app icons
 src/
 ├── config/        Firebase initialization (reads VITE_FIREBASE_* env vars)
 ├── constants/     categories, default form layout, navigation
-├── i18n/          vue-i18n setup and locales/{zh,en}.json
+├── i18n/          vue-i18n setup and locales/zh.json (the app is Chinese only)
 ├── router/        routes (hash history, lazy-loaded views)
-├── services/      Firestore and Auth calls (expenses, form layout)
-├── composables/   useAuth, useMonthlyExpenses, useFormLayout, useAction
-├── utils/         NTD and date formatting, month helpers, form field helpers, monthly summary
+├── services/      Firestore and Auth calls (expenses, history cache, form layout)
+├── composables/   useAuth, useMonthlyExpenses, useAllExpenses, useFormLayout, useAction
+├── utils/         NTD and date formatting, month helpers, form field helpers, monthly summary, pie slices, fuzzy search
 ├── components/    layout/, ui/, expense/
-└── views/         AddExpenseView, FormLayoutView, ExpenseListView (monthly), ExpenseDetailView
+└── views/         AddExpenseView, FormLayoutView, ExpenseListView (monthly), SearchView, ExpenseDetailView
 ```
 
 Views and components never call Firebase directly. They go through composables, which call services.

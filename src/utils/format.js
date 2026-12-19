@@ -6,5 +6,4 @@ const ntd = new Intl.NumberFormat('zh-TW', {
 
 export const formatNTD = (n) => ntd.format(n)
 export const todayISO = () => new Date().toLocaleDateString('sv-SE')
-export const formatDateTime = (date, locale) =>
-  date.toLocaleString(locale === 'zh' ? 'zh-TW' : 'en-US')
+export const formatDateTime = (date) => date.toLocaleString('zh-TW')

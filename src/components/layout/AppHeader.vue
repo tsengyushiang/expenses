@@ -1,11 +1,10 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { setLocale } from '@/i18n'
 import { useAuth } from '@/composables/useAuth'
 import { NAV_ITEMS } from '@/constants/navigation'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { user, logout } = useAuth()
 </script>
 
@@ -42,9 +41,6 @@ const { user, logout } = useAuth()
           <circle cx="18" cy="18" r="2" />
         </svg>
       </router-link>
-      <BaseButton variant="link" @click="setLocale(locale === 'zh' ? 'en' : 'zh')">
-        {{ locale === 'zh' ? 'EN' : '中文' }}
-      </BaseButton>
       <BaseButton v-if="user" variant="link" @click="logout">{{ t('auth.logout') }}</BaseButton>
     </div>
   </header>

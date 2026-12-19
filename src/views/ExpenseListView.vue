@@ -1,13 +1,12 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useAuth } from '@/composables/useAuth'
-import { useAction } from '@/composables/useAction'
 import { useFormLayout } from '@/composables/useFormLayout'
 import { useMonthlyExpenses } from '@/composables/useMonthlyExpenses'
-import { deleteExpense } from '@/services/expenseService'
 import { currentMonth, isMonth, shiftMonth } from '@/utils/month'
+import { fieldValue } from '@/utils/fields'
+import { buildSlices, sliceColors } from '@/utils/pie'
 import { summarizeMonth } from '@/utils/summary'
 import ExpenseListItem from '@/components/expense/ExpenseListItem.vue'
 import MonthSummary from '@/components/expense/MonthSummary.vue'
@@ -16,25 +15,23 @@ import StatusMessage from '@/components/ui/StatusMessage.vue'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { uid } = useAuth()
 const { fields } = useFormLayout()
 
 // The month lives in the URL (?m=2026-11) so it survives reloads and coming back from a record.
 const month = computed(() => (isMonth(route.query.m) ? route.query.m : currentMonth()))
 const setMonth = (m) => isMonth(m) && router.replace({ query: { m } })
+const isCurrentMonth = computed(() => month.value === currentMonth())
 
 const { items, loading, error } = useMonthlyExpenses(month)
 const summary = computed(() => summarizeMonth(items.value, fields.value, t))
 
-const deletingId = ref(null)
-const remove = useAction((id) => deleteExpense(uid.value, id))
-
-async function onDelete(expense) {
-  if (!confirm(t('message.confirmDelete'))) return
-  deletingId.value = expense.id
-  await remove.run(expense.id)
-  deletingId.value = null
-}
+// Each row carries the colour of its slice in the first pie (the first dropdown field, usually the category).
+const colorField = computed(() => fields.value.find((f) => f.type === 'dropdown'))
+const colors = computed(() => {
+  const group = summary.value.groups.find((g) => g.id === colorField.value?.id)
+  return group ? sliceColors(buildSlices(group.rows, '').slices) : new Map()
+})
+const dotColor = (expense) => (colorField.value ? colors.value.get(fieldValue(expense, colorField.value.id)) ?? null : null)
 
 const navBtn =
   'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
@@ -47,14 +44,21 @@ const navBtn =
       type="month"
       :value="month"
       :aria-label="t('month.pick')"
-      class="min-w-0 text-center"
+      class="min-w-0 px-1 text-center"
       @change="setMonth($event.target.value)"
     />
     <button type="button" :class="navBtn" :aria-label="t('month.next')" @click="setMonth(shiftMonth(month, 1))">›</button>
+    <button
+      type="button"
+      class="h-10 shrink-0 cursor-pointer rounded-md border border-slate-300 bg-white px-3 text-sm text-blue-600 hover:bg-slate-50 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-white"
+      :disabled="isCurrentMonth"
+      @click="setMonth(currentMonth())"
+    >
+      {{ t('month.current') }}
+    </button>
   </div>
 
   <StatusMessage class="mt-3 block" :status="error ? 'error' : null" :error="error" />
-  <StatusMessage class="mt-3 block" :status="remove.status.value === 'error' ? 'error' : null" :error="remove.error.value" />
 
   <div class="mt-4 grid gap-4 transition-opacity" :class="loading ? 'opacity-60' : ''">
     <MonthSummary v-if="items.length" :summary="summary" />
@@ -66,8 +70,7 @@ const navBtn =
         :key="e.id"
         :expense="e"
         :fields="fields"
-        :deleting="deletingId === e.id"
-        @delete="onDelete"
+        :dot-color="dotColor(e)"
       />
     </div>
   </div>

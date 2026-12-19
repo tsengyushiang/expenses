@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/useAuth'
 import { useAction } from '@/composables/useAction'
@@ -13,17 +13,21 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { uid } = useAuth()
+const route = useRoute()
 const router = useRouter()
 const { fields, loaded: layoutLoaded } = useFormLayout()
 
 const expense = ref(null)
 const missing = ref(false)
-const backTo = computed(() => ({
-  name: 'records',
-  query: expense.value?.date ? { m: expense.value.date.slice(0, 7) } : {},
-}))
+// Back goes to the search we came from, otherwise to the month the record belongs to.
+const backTo = computed(() => {
+  if (route.query.from === 'search') {
+    return { name: 'search', query: typeof route.query.q === 'string' && route.query.q ? { q: route.query.q } : {} }
+  }
+  return { name: 'records', query: expense.value?.date ? { m: expense.value.date.slice(0, 7) } : {} }
+})
 const editing = ref(false)
 
 const save = useAction((values) => updateExpense(uid.value, props.id, values))
@@ -76,7 +80,7 @@ async function onDelete() {
           </dd>
         </template>
         <dt class="text-slate-400">{{ t('field.createdAt') }}</dt>
-        <dd>{{ expense.createdAt ? formatDateTime(expense.createdAt.toDate(), locale) : '—' }}</dd>
+        <dd>{{ expense.createdAt ? formatDateTime(expense.createdAt.toDate()) : '—' }}</dd>
       </dl>
       <div class="mt-4 flex items-center gap-2">
         <BaseButton @click="editing = true">{{ t('action.edit') }}</BaseButton>

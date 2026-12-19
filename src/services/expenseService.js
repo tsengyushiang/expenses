@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -13,6 +14,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/config/firebase'
 import { monthRange } from '@/utils/month'
+import { clearExpenseCache, getCachedExpenses, setCachedExpenses } from './expenseCache'
 
 const col = (uid) => collection(db, 'users', uid, 'expenses')
 const docRef = (uid, id) => doc(db, 'users', uid, 'expenses', id)
@@ -25,11 +27,32 @@ function toDoc(values) {
   return { amount: Number(clean.amount), date: clean.date, values: clean }
 }
 
-export const createExpense = (uid, values) => addDoc(col(uid), { ...toDoc(values), createdAt: serverTimestamp() })
+// Every write clears the cached history so the next search sees it.
+export async function createExpense(uid, values) {
+  const ref = await addDoc(col(uid), { ...toDoc(values), createdAt: serverTimestamp() })
+  clearExpenseCache()
+  return ref
+}
 
-export const updateExpense = (uid, id, values) => updateDoc(docRef(uid, id), toDoc(values))
+export async function updateExpense(uid, id, values) {
+  await updateDoc(docRef(uid, id), toDoc(values))
+  clearExpenseCache()
+}
 
-export const deleteExpense = (uid, id) => deleteDoc(docRef(uid, id))
+export async function deleteExpense(uid, id) {
+  await deleteDoc(docRef(uid, id))
+  clearExpenseCache()
+}
+
+// The full history, newest first. One read per document, so it is cached (see expenseCache.js).
+export async function getAllExpenses(uid) {
+  const cached = getCachedExpenses(uid)
+  if (cached) return cached
+  const snap = await getDocs(query(col(uid), orderBy('date', 'desc')))
+  const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  setCachedExpenses(uid, items)
+  return items
+}
 
 export async function getExpense(uid, id) {
   const snap = await getDoc(docRef(uid, id))

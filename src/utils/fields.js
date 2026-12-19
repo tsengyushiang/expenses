@@ -27,17 +27,25 @@ export function displayValue(field, rec, t) {
   return String(v)
 }
 
-// Title and subtitle for a list row, derived from whatever fields the layout has.
+// Title and subtitle for a list row. The title is what the money was for: the first filled-in free-text
+// field (the note). With no note it falls back to the first filled-in dropdown (the category), and
+// failing that to the date. The subtitle is the date plus every other filled-in field.
 export function summarize(fields, rec, t) {
   const rest = fields.filter((f) => f.id !== 'amount' && f.type !== 'date')
-  const titleField = rest.find((f) => f.type === 'dropdown' || f.type === 'text')
+  const filled = (f) => displayValue(f, rec, t) !== ''
+  const titleField =
+    rest.find((f) => (f.type === 'text' || f.type === 'textarea') && filled(f)) ??
+    rest.find((f) => f.type === 'dropdown' && filled(f)) ??
+    null
+
   const parts = rest
     .filter((f) => f !== titleField)
     .map((f) => displayValue(f, rec, t))
     .filter(Boolean)
+
   if (!titleField) return { title: rec.date, subtitle: parts.join(' · ') }
   return {
-    title: displayValue(titleField, rec, t) || rec.date,
+    title: displayValue(titleField, rec, t),
     subtitle: [rec.date, ...parts].filter(Boolean).join(' · '),
   }
 }

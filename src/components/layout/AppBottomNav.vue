@@ -7,7 +7,8 @@ const { t } = useI18n()
 
 <template>
   <nav
-    class="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
+    :style="{ gridTemplateColumns: `repeat(${NAV_ITEMS.length}, 1fr)` }"
+    class="fixed inset-x-0 bottom-0 z-10 grid border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
   >
     <router-link
       v-for="item in NAV_ITEMS"
@@ -17,7 +18,9 @@ const { t } = useI18n()
       :active-class="item.exact ? '' : '!font-semibold !text-blue-600'"
       :exact-active-class="item.exact ? '!font-semibold !text-blue-600' : ''"
     >
-      <span class="text-lg leading-none">{{ item.icon }}</span>
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path :d="item.icon" />
+      </svg>
       {{ t(item.label) }}
     </router-link>
   </nav>
