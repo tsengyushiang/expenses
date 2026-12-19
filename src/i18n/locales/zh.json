@@ -1,9 +1,66 @@
 {
   "appName": "記帳",
-  "nav": { "add": "新增", "records": "紀錄" },
-  "auth": { "login": "使用 Google 登入", "logout": "登出" },
-  "field": { "amount": "金額 (NTD)", "category": "類別", "date": "日期", "note": "備註", "createdAt": "建立時間" },
-  "action": { "save": "儲存", "edit": "編輯", "cancel": "取消", "delete": "刪除", "back": "返回" },
-  "message": { "saved": "已儲存", "failed": "失敗", "confirmDelete": "確定要刪除這筆紀錄嗎？", "empty": "尚無紀錄", "notFound": "找不到這筆紀錄", "total": "總計" },
-  "category": { "food": "飲食", "transport": "交通", "shopping": "購物", "entertainment": "娛樂", "housing": "居住", "health": "醫療", "other": "其他" }
+  "nav": {
+    "add": "新增",
+    "records": "紀錄"
+  },
+  "auth": {
+    "login": "使用 Google 登入",
+    "logout": "登出"
+  },
+  "field": {
+    "amount": "金額 (NTD)",
+    "category": "類別",
+    "date": "日期",
+    "note": "備註",
+    "createdAt": "建立時間"
+  },
+  "action": {
+    "save": "儲存",
+    "edit": "編輯",
+    "cancel": "取消",
+    "delete": "刪除",
+    "back": "返回"
+  },
+  "message": {
+    "saved": "已儲存",
+    "failed": "失敗",
+    "confirmDelete": "確定要刪除這筆紀錄嗎？",
+    "empty": "尚無紀錄",
+    "notFound": "找不到這筆紀錄",
+    "total": "總計"
+  },
+  "category": {
+    "food": "飲食",
+    "transport": "交通",
+    "shopping": "購物",
+    "entertainment": "娛樂",
+    "housing": "居住",
+    "health": "醫療",
+    "other": "其他"
+  },
+  "layout": {
+    "edit": "編輯表單",
+    "title": "自訂表單",
+    "save": "儲存表單",
+    "reset": "還原預設",
+    "confirmReset": "確定要還原為預設表單嗎？",
+    "addField": "新增欄位",
+    "label": "欄位名稱",
+    "required": "必填",
+    "addOption": "新增選項",
+    "optionPlaceholder": "選項名稱",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "移除",
+    "locked": "必要欄位，無法移除",
+    "invalid": "每個欄位都需要名稱，下拉選單至少要有一個選項",
+    "type": {
+      "text": "文字",
+      "number": "數字",
+      "textarea": "多行文字",
+      "date": "日期",
+      "dropdown": "下拉選單"
+    }
+  }
 }

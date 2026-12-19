@@ -15,17 +15,17 @@ import { db } from '@/config/firebase'
 const col = (uid) => collection(db, 'users', uid, 'expenses')
 const docRef = (uid, id) => doc(db, 'users', uid, 'expenses', id)
 
-const normalize = (data) => ({
-  amount: Number(data.amount),
-  category: data.category,
-  date: data.date,
-  note: (data.note || '').trim(),
-})
+// `values` maps field id -> answer. amount and date are also stored at the top level
+// because the list sorts by date and totals the amount.
+function toDoc(values) {
+  const clean = {}
+  for (const [id, v] of Object.entries(values)) clean[id] = typeof v === 'string' ? v.trim() : v
+  return { amount: Number(clean.amount), date: clean.date, values: clean }
+}
 
-export const createExpense = (uid, data) =>
-  addDoc(col(uid), { ...normalize(data), createdAt: serverTimestamp() })
+export const createExpense = (uid, values) => addDoc(col(uid), { ...toDoc(values), createdAt: serverTimestamp() })
 
-export const updateExpense = (uid, id, data) => updateDoc(docRef(uid, id), normalize(data))
+export const updateExpense = (uid, id, values) => updateDoc(docRef(uid, id), toDoc(values))
 
 export const deleteExpense = (uid, id) => deleteDoc(docRef(uid, id))
 

@@ -4,8 +4,10 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/useAuth'
 import { useAction } from '@/composables/useAction'
+import { useFormLayout } from '@/composables/useFormLayout'
 import { deleteExpense, getExpense, updateExpense } from '@/services/expenseService'
-import { formatDateTime, formatNTD } from '@/utils/format'
+import { formatDateTime } from '@/utils/format'
+import { displayValue, resolveText } from '@/utils/fields'
 import ExpenseForm from '@/components/expense/ExpenseForm.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
@@ -14,12 +16,13 @@ const props = defineProps({ id: { type: String, required: true } })
 const { t, locale } = useI18n()
 const { uid } = useAuth()
 const router = useRouter()
+const { fields, loaded: layoutLoaded } = useFormLayout()
 
 const expense = ref(null)
 const missing = ref(false)
 const editing = ref(false)
 
-const save = useAction((data) => updateExpense(uid.value, props.id, data))
+const save = useAction((values) => updateExpense(uid.value, props.id, values))
 const remove = useAction(() => deleteExpense(uid.value, props.id))
 const load = useAction(async () => {
   expense.value = await getExpense(uid.value, props.id)
@@ -28,9 +31,9 @@ const load = useAction(async () => {
 
 onMounted(load.run)
 
-async function onSave(data) {
-  if (await save.run(data)) {
-    expense.value = { ...expense.value, ...data, amount: Number(data.amount), note: data.note.trim() }
+async function onSave(values) {
+  if (await save.run(values)) {
+    expense.value = await getExpense(uid.value, props.id)
     editing.value = false
   }
 }
@@ -48,20 +51,26 @@ async function onDelete() {
   <StatusMessage class="mt-3 block" :status="load.status.value === 'error' ? 'error' : null" :error="load.error.value" />
   <p v-if="missing" class="mt-3 text-sm text-slate-400">{{ t('message.notFound') }}</p>
 
-  <div v-else-if="expense" class="mt-3 rounded-xl bg-white p-4 shadow-sm">
-    <ExpenseForm v-if="editing" :initial="expense" :saving="save.pending.value" cancellable @submit="onSave" @cancel="editing = false">
+  <div v-else-if="expense && layoutLoaded" class="mt-3 rounded-xl bg-white p-4 shadow-sm">
+    <ExpenseForm
+      v-if="editing"
+      :fields="fields"
+      :record="expense"
+      :saving="save.pending.value"
+      cancellable
+      @submit="onSave"
+      @cancel="editing = false"
+    >
       <template #status><StatusMessage :status="save.status.value" :error="save.error.value" /></template>
     </ExpenseForm>
     <template v-else>
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 sm:gap-x-8">
-        <dt class="text-slate-400">{{ t('field.amount') }}</dt>
-        <dd class="font-semibold tabular-nums">{{ formatNTD(expense.amount) }}</dd>
-        <dt class="text-slate-400">{{ t('field.category') }}</dt>
-        <dd>{{ t('category.' + expense.category) }}</dd>
-        <dt class="text-slate-400">{{ t('field.date') }}</dt>
-        <dd>{{ expense.date }}</dd>
-        <dt class="text-slate-400">{{ t('field.note') }}</dt>
-        <dd class="whitespace-pre-wrap">{{ expense.note || '—' }}</dd>
+        <template v-for="f in fields" :key="f.id">
+          <dt class="text-slate-400">{{ resolveText(f, t) }}</dt>
+          <dd class="whitespace-pre-wrap" :class="f.id === 'amount' ? 'font-semibold tabular-nums' : ''">
+            {{ displayValue(f, expense, t) || '—' }}
+          </dd>
+        </template>
         <dt class="text-slate-400">{{ t('field.createdAt') }}</dt>
         <dd>{{ expense.createdAt ? formatDateTime(expense.createdAt.toDate(), locale) : '—' }}</dd>
       </dl>

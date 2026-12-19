@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/useAuth'
 import { useAction } from '@/composables/useAction'
 import { useExpenses } from '@/composables/useExpenses'
+import { useFormLayout } from '@/composables/useFormLayout'
 import { deleteExpense } from '@/services/expenseService'
 import { formatNTD } from '@/utils/format'
 import ExpenseListItem from '@/components/expense/ExpenseListItem.vue'
@@ -12,6 +13,7 @@ import StatusMessage from '@/components/ui/StatusMessage.vue'
 const { t } = useI18n()
 const { uid } = useAuth()
 const { items, loaded, error, total } = useExpenses()
+const { fields } = useFormLayout()
 
 const deletingId = ref(null)
 const remove = useAction((id) => deleteExpense(uid.value, id))
@@ -39,6 +41,7 @@ async function onDelete(expense) {
       v-for="e in items"
       :key="e.id"
       :expense="e"
+      :fields="fields"
       :deleting="deletingId === e.id"
       @delete="onDelete"
     />

@@ -59,19 +59,54 @@ The rules let each signed-in user read and write only their own records:
 match /users/{uid}/expenses/{id} {
   allow read, write: if request.auth != null && request.auth.uid == uid;
 }
+match /users/{uid}/settings/{id} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
 ```
+
+The second rule covers the saved form layout. If you published the rules before the layout feature existed, publish them again or saving the layout fails with `permission-denied`.
 
 ### Data model
 
-Records are stored at `users/{uid}/expenses/{id}`:
+Expenses are stored at `users/{uid}/expenses/{id}`:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `amount` | number | NTD, whole numbers |
-| `category` | string | one of the keys in `src/constants/categories.js` |
-| `date` | string | `YYYY-MM-DD` |
-| `note` | string | optional |
+| `amount` | number | NTD. Also in `values`; kept at the top level for totals |
+| `date` | string | `YYYY-MM-DD`. Also in `values`; kept at the top level for sorting |
+| `values` | map | Answers keyed by form field id, for example `{ category: "food", note: "lunch" }` |
 | `createdAt` | timestamp | set by the server |
+
+Records saved before the form became customizable have `category` and `note` at the top level instead of in `values`. They still display correctly.
+
+The form layout is stored at `users/{uid}/settings/formLayout`:
+
+```json
+{
+  "fields": [
+    { "id": "amount", "type": "number", "labelKey": "field.amount", "required": true },
+    { "id": "shop", "type": "text", "label": "Shop", "required": false },
+    { "id": "pay", "type": "dropdown", "label": "Payment", "required": false,
+      "options": [ { "value": "k3j2", "label": "Cash" }, { "value": "x9a1", "label": "Card" } ] }
+  ]
+}
+```
+
+If the document doesn't exist, the built-in default layout is used (amount, category, date, note).
+
+## Customizing the form
+
+Tap the sliders icon in the header (next to the language switch). It opens a separate page (`#/layout`) where you change what the form asks for. Your layout is saved to Firebase, so it applies on every device you sign in on.
+
+- **Add a field:** choose a type (text, number, multi-line text, date or dropdown) and tap **Add field**.
+- **Dropdowns:** add, rename and remove options. Removing an option doesn't change records that already use it. They keep showing the old value.
+- **Rename, reorder, require:** edit the name, use ↑ ↓ to move a field, and tick **Required**.
+- **Remove a field:** ✕. Answers already saved for it stay in the database but are no longer shown.
+- **Amount and Date** can be renamed and moved but not removed, because the list totals and sorting use them.
+- **Save form** stays on the page so you can keep editing. **Back** returns to the Add page.
+- **Reset to default** deletes your saved layout, returns to the Add page, and uses the built-in form.
+
+The records list and detail page follow the layout too. The list row shows the first dropdown or text field as its title, and the other filled-in fields after the date.
 
 ## Environment variables
 
@@ -172,12 +207,12 @@ Notes:
 public/            manifest.webmanifest and app icons
 src/
 ├── config/        Firebase initialization (reads VITE_FIREBASE_* env vars)
-├── constants/     categories, navigation
+├── constants/     categories, default form layout, navigation
 ├── i18n/          vue-i18n setup and locales/{zh,en}.json
 ├── router/        routes (hash history, lazy-loaded views)
-├── services/      Firestore and Auth calls
-├── composables/   useAuth, useExpenses, useAction
-├── utils/         NTD and date formatting
+├── services/      Firestore and Auth calls (expenses, form layout)
+├── composables/   useAuth, useExpenses, useFormLayout, useAction
+├── utils/         NTD and date formatting, form field helpers
 ├── components/    layout/, ui/, expense/
 └── views/         AddExpenseView, ExpenseListView, ExpenseDetailView
 ```

@@ -1,9 +1,66 @@
 {
   "appName": "Expenses",
-  "nav": { "add": "Add", "records": "Records" },
-  "auth": { "login": "Sign in with Google", "logout": "Sign out" },
-  "field": { "amount": "Amount (NTD)", "category": "Category", "date": "Date", "note": "Note", "createdAt": "Created at" },
-  "action": { "save": "Save", "edit": "Edit", "cancel": "Cancel", "delete": "Delete", "back": "Back" },
-  "message": { "saved": "Saved", "failed": "Failed", "confirmDelete": "Delete this record?", "empty": "No records yet", "notFound": "Record not found", "total": "Total" },
-  "category": { "food": "Food", "transport": "Transport", "shopping": "Shopping", "entertainment": "Entertainment", "housing": "Housing", "health": "Health", "other": "Other" }
+  "nav": {
+    "add": "Add",
+    "records": "Records"
+  },
+  "auth": {
+    "login": "Sign in with Google",
+    "logout": "Sign out"
+  },
+  "field": {
+    "amount": "Amount (NTD)",
+    "category": "Category",
+    "date": "Date",
+    "note": "Note",
+    "createdAt": "Created at"
+  },
+  "action": {
+    "save": "Save",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "back": "Back"
+  },
+  "message": {
+    "saved": "Saved",
+    "failed": "Failed",
+    "confirmDelete": "Delete this record?",
+    "empty": "No records yet",
+    "notFound": "Record not found",
+    "total": "Total"
+  },
+  "category": {
+    "food": "Food",
+    "transport": "Transport",
+    "shopping": "Shopping",
+    "entertainment": "Entertainment",
+    "housing": "Housing",
+    "health": "Health",
+    "other": "Other"
+  },
+  "layout": {
+    "edit": "Edit form",
+    "title": "Customize form",
+    "save": "Save form",
+    "reset": "Reset to default",
+    "confirmReset": "Reset the form to the default layout?",
+    "addField": "Add field",
+    "label": "Field name",
+    "required": "Required",
+    "addOption": "Add option",
+    "optionPlaceholder": "Option name",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "locked": "Built-in field, cannot be removed",
+    "invalid": "Every field needs a name, and dropdowns need at least one option",
+    "type": {
+      "text": "Text",
+      "number": "Number",
+      "textarea": "Multi-line text",
+      "date": "Date",
+      "dropdown": "Dropdown"
+    }
+  }
 }

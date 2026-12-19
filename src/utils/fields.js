@@ -1,0 +1,41 @@
+import { formatNTD, todayISO } from './format'
+
+// Built-in fields carry a translation key; user-created ones carry a literal label.
+export const resolveText = (item, t) => (item.labelKey ? t(item.labelKey) : (item.label ?? ''))
+
+export const newId = () => Math.random().toString(36).slice(2, 10)
+
+// Records store answers in `values`; older records kept category/note at the top level.
+export const fieldValue = (rec, id) => rec.values?.[id] ?? rec[id] ?? ''
+
+export function defaultValue(field) {
+  if (field.type === 'date') return todayISO()
+  if (field.type === 'dropdown' && field.required) return field.options?.[0]?.value ?? ''
+  return ''
+}
+
+export function displayValue(field, rec, t) {
+  const v = fieldValue(rec, field.id)
+  if (v === '' || v == null) return ''
+  if (field.id === 'amount') return formatNTD(v)
+  if (field.type === 'dropdown') {
+    const option = field.options?.find((o) => o.value === v)
+    return option ? resolveText(option, t) : String(v)
+  }
+  return String(v)
+}
+
+// Title and subtitle for a list row, derived from whatever fields the layout has.
+export function summarize(fields, rec, t) {
+  const rest = fields.filter((f) => f.id !== 'amount' && f.type !== 'date')
+  const titleField = rest.find((f) => f.type === 'dropdown' || f.type === 'text')
+  const parts = rest
+    .filter((f) => f !== titleField)
+    .map((f) => displayValue(f, rec, t))
+    .filter(Boolean)
+  if (!titleField) return { title: rec.date, subtitle: parts.join(' · ') }
+  return {
+    title: displayValue(titleField, rec, t) || rec.date,
+    subtitle: [rec.date, ...parts].filter(Boolean).join(' · '),
+  }
+}

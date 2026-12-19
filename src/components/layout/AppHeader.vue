@@ -27,6 +27,21 @@ const { user, logout } = useAuth()
         </router-link>
       </nav>
       <span class="flex-1" />
+      <router-link
+        v-if="user"
+        :to="{ name: 'layout' }"
+        :title="t('layout.edit')"
+        :aria-label="t('layout.edit')"
+        class="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+        active-class="!bg-blue-50 !text-blue-600"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0" />
+          <circle cx="16" cy="6" r="2" />
+          <circle cx="8" cy="12" r="2" />
+          <circle cx="18" cy="18" r="2" />
+        </svg>
+      </router-link>
       <BaseButton variant="link" @click="setLocale(locale === 'zh' ? 'en' : 'zh')">
         {{ locale === 'zh' ? 'EN' : '中文' }}
       </BaseButton>

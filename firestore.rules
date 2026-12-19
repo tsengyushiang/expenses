@@ -4,5 +4,9 @@ service cloud.firestore {
     match /users/{uid}/expenses/{id} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Saved form layout
+    match /users/{uid}/settings/{id} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }

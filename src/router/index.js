@@ -4,6 +4,7 @@ export default createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'add', component: () => import('@/views/AddExpenseView.vue') },
+    { path: '/layout', name: 'layout', component: () => import('@/views/FormLayoutView.vue') },
     { path: '/records', name: 'records', component: () => import('@/views/ExpenseListView.vue') },
     {
       path: '/records/:id',
