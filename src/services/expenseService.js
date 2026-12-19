@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/config/firebase'
 import { monthRange } from '@/utils/month'
+import { compareExpenses } from '@/utils/sort'
 import { clearExpenseCache, getCachedExpenses, setCachedExpenses } from './expenseCache'
 
 const col = (uid) => collection(db, 'users', uid, 'expenses')
@@ -44,12 +45,12 @@ export async function deleteExpense(uid, id) {
   clearExpenseCache()
 }
 
-// The full history, newest first. One read per document, so it is cached (see expenseCache.js).
+// The full history, newest first (date, then time created). One read per document, so it is cached (see expenseCache.js).
 export async function getAllExpenses(uid) {
   const cached = getCachedExpenses(uid)
   if (cached) return cached
   const snap = await getDocs(query(col(uid), orderBy('date', 'desc')))
-  const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(compareExpenses)
   setCachedExpenses(uid, items)
   return items
 }
@@ -63,5 +64,5 @@ export async function getExpense(uid, id) {
 export function subscribeExpensesByMonth(uid, month, cb, onError) {
   const { start, end } = monthRange(month)
   const q = query(col(uid), where('date', '>=', start), where('date', '<=', end), orderBy('date', 'desc'))
-  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
+  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(compareExpenses)), onError)
 }

@@ -10,11 +10,12 @@
     "logout": "登出"
   },
   "field": {
-    "amount": "金額 (NTD)",
-    "category": "類別",
+    "amount": "消費金額",
+    "category": "消費項目",
     "date": "日期",
     "note": "備註",
-    "createdAt": "建立時間"
+    "createdAt": "建立時間",
+    "payment": "消費方式"
   },
   "action": {
     "save": "儲存",

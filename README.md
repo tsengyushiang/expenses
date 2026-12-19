@@ -92,11 +92,11 @@ The form layout is stored at `users/{uid}/settings/formLayout`:
 }
 ```
 
-If the document doesn't exist, the built-in default layout is used (amount, category, date, note).
+If the document doesn't exist, the built-in default layout is used. It follows the old Google Sheet's form: a date first (defaults to today), then 消費金額, 消費項目 (吃的, 日常, 娛樂, 貓咪, 租車), 消費方式 (現金, 刷卡, 轉帳) and 備註. **Reset to default** on the form editor returns to it.
 
 ## Customizing the form
 
-Tap the sliders icon in the header (next to the language switch). It opens a separate page (`#/layout`) where you change what the form asks for. Your layout is saved to Firebase, so it applies on every device you sign in on.
+Tap the sliders icon in the header. It opens a separate page (`#/layout`) where you change what the form asks for. Your layout is saved to Firebase, so it applies on every device you sign in on.
 
 - **Add a field:** choose a type (text, number, multi-line text, date or dropdown) and tap **Add field**.
 - **Dropdowns:** add, rename and remove options. Removing an option doesn't change records that already use it. They keep showing the old value.
