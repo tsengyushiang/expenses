@@ -84,10 +84,10 @@ const iconBtn =
 </script>
 
 <template>
-  <div class="grid gap-3">
+  <div class="grid grid-cols-1 gap-3">
     <h2 class="font-semibold">{{ t('layout.title') }}</h2>
 
-    <div v-for="(d, i) in draft" :key="d.id" class="grid gap-3 rounded-lg border border-slate-200 p-3">
+    <div v-for="(d, i) in draft" :key="d.id" class="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 p-3">
       <div class="flex items-center gap-2">
         <input v-model="d.label" class="min-w-0 flex-1" :placeholder="t('layout.label')" />
         <button type="button" :class="iconBtn" :disabled="i === 0" :aria-label="t('layout.moveUp')" @click="move(i, -1)">↑</button>
@@ -107,7 +107,7 @@ const iconBtn =
         <span v-if="isLocked(d)" class="text-xs text-slate-400">{{ t('layout.locked') }}</span>
       </div>
 
-      <div v-if="d.type === 'dropdown'" class="grid gap-2 border-l-2 border-slate-200 pl-3">
+      <div v-if="d.type === 'dropdown'" class="grid grid-cols-1 gap-2 border-l-2 border-slate-200 pl-3">
         <div v-for="(o, oi) in d.options" :key="o.value" class="flex items-center gap-2">
           <input v-model="o.label" class="min-w-0 flex-1" :placeholder="t('layout.optionPlaceholder')" />
           <button type="button" :class="iconBtn" :aria-label="t('layout.remove')" @click="removeOption(d, oi)">✕</button>

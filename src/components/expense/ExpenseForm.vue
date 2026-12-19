@@ -37,7 +37,7 @@ const submit = () => emit('submit', Object.fromEntries(props.fields.map((f) => [
 </script>
 
 <template>
-  <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="submit">
+  <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="submit">
     <FieldInput v-for="f in fields" :key="f.id" v-model="values[f.id]" :field="f" />
     <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
       <BaseButton class="w-full sm:w-auto" variant="primary" :disabled="saving">{{ t('action.save') }}</BaseButton>
