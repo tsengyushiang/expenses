@@ -8,6 +8,7 @@ import { currentMonth, isMonth, shiftMonth } from '@/utils/month'
 import { fieldValue } from '@/utils/fields'
 import { buildSlices, sliceColors } from '@/utils/pie'
 import { summarizeMonth } from '@/utils/summary'
+import { useSplits } from '@/composables/useSplits'
 import ExpenseListItem from '@/components/expense/ExpenseListItem.vue'
 import { formatNTD } from '@/utils/format'
 import SummaryDialog from '@/components/expense/SummaryDialog.vue'
@@ -24,7 +25,8 @@ const setMonth = (m) => isMonth(m) && router.replace({ query: { m } })
 const isCurrentMonth = computed(() => month.value === currentMonth())
 
 const { items, loading, error } = useMonthlyExpenses(month)
-const summary = computed(() => summarizeMonth(items.value, fields.value, t))
+const { sums } = useSplits()
+const summary = computed(() => summarizeMonth(items.value, fields.value, t, sums.value))
 
 // Each row carries the colour of its slice in the first pie (the first dropdown field, usually the category).
 const colorField = computed(() => fields.value.find((f) => f.type === 'dropdown'))

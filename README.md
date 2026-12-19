@@ -59,12 +59,15 @@ The rules let each signed-in user read and write only their own records:
 match /users/{uid}/expenses/{id} {
   allow read, write: if request.auth != null && request.auth.uid == uid;
 }
+match /users/{uid}/splits/{id} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
 match /users/{uid}/settings/{id} {
   allow read, write: if request.auth != null && request.auth.uid == uid;
 }
 ```
 
-The second rule covers the saved form layout. If you published the rules before the layout feature existed, publish them again or saving the layout fails with `permission-denied`.
+The `splits` rule covers the split amounts (待分帳) and the `settings` rule the saved form layout. If you published the rules before those features existed, publish them again or they fail with `permission-denied`.
 
 ### Data model
 
@@ -76,6 +79,9 @@ Expenses are stored at `users/{uid}/expenses/{id}`:
 | `date` | string | `YYYY-MM-DD`. Also in `values`; kept at the top level for sorting |
 | `values` | map | Answers keyed by form field id, for example `{ category: "food", note: "lunch" }` |
 | `createdAt` | timestamp | set by the server |
+| `splitPending` | boolean | the 待分帳 checkbox; the records with it set are listed on the 待分帳 page |
+
+Split amounts (待分帳) are stored in their own collection, `users/{uid}/splits/{id}`, one document per amount: `{ expenseId, amount, createdAt }`. `expenseId` points at the expense. A record can have any number of them, and every total uses the record's amount minus the sum of its split amounts. Deleting an expense deletes its split amounts.
 
 Records saved before the form became customizable have `category` and `note` at the top level instead of in `values`. They still display correctly.
 

@@ -7,6 +7,8 @@ import { useFormLayout } from '@/composables/useFormLayout'
 import { formatNTD, todayISO } from '@/utils/format'
 import { buildSearchIndex, inRange, runSearch } from '@/utils/search'
 import { compareExpenses } from '@/utils/sort'
+import { netAmount } from '@/utils/amount'
+import { useSplits } from '@/composables/useSplits'
 import { summarizeMonth } from '@/utils/summary'
 import ExpenseListItem from '@/components/expense/ExpenseListItem.vue'
 import SummaryDialog from '@/components/expense/SummaryDialog.vue'
@@ -59,9 +61,10 @@ const clearRange = () => {
   start.value = ''
   end.value = ''
 }
-const sum = computed(() => results.value.reduce((s, r) => s + r.amount, 0))
+const { sums } = useSplits()
+const sum = computed(() => results.value.reduce((s, r) => s + netAmount(r, sums.value), 0))
 // Charts cover every match, not only the ones loaded so far on the page.
-const summary = computed(() => summarizeMonth(results.value, fields.value, t))
+const summary = computed(() => summarizeMonth(results.value, fields.value, t, sums.value))
 const shown = computed(() => results.value.slice(0, visible.value))
 const linkQuery = computed(() => ({
   from: 'search',
@@ -72,6 +75,24 @@ const linkQuery = computed(() => ({
 </script>
 
 <template>
+  <!-- One row at any width: from – to, and a fixed slot for the clear button (kept even when hidden, so nothing shifts). -->
+  <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_2.5rem] items-center gap-2 text-slate-600">
+    <input v-model="start" type="date" :max="end || today" :aria-label="t('search.start')" :title="t('search.start')" class="w-full !px-2 !text-sm" />
+    <span aria-hidden="true">–</span>
+    <input v-model="end" type="date" :min="start || undefined" :max="today" :aria-label="t('search.end')" :title="t('search.end')" class="w-full !px-2 !text-sm" />
+    <button
+      type="button"
+      class="h-10 w-10 cursor-pointer rounded-md text-slate-500 hover:bg-slate-100"
+      :class="start || end ? '' : 'invisible'"
+      :tabindex="start || end ? 0 : -1"
+      :aria-label="t('search.clearRange')"
+      :title="t('search.clearRange')"
+      @click="clearRange"
+    >
+      ✕
+    </button>
+  </div>
+
   <input
     v-model="text"
     type="search"
@@ -79,21 +100,8 @@ const linkQuery = computed(() => ({
     autocomplete="off"
     :placeholder="t('search.placeholder')"
     :aria-label="t('nav.search')"
-    class="w-full"
+    class="mt-3 w-full"
   />
-
-  <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-    <label class="flex items-center gap-2">
-      {{ t('search.start') }}
-      <input v-model="start" type="date" :max="end || today" />
-    </label>
-    <span aria-hidden="true">–</span>
-    <label class="flex items-center gap-2">
-      {{ t('search.end') }}
-      <input v-model="end" type="date" :min="start || undefined" :max="today" />
-    </label>
-    <BaseButton v-if="start || end" type="button" variant="link" @click="clearRange">{{ t('search.clearRange') }}</BaseButton>
-  </div>
 
   <StatusMessage class="mt-3 block" :status="error ? 'error' : null" :error="error" />
   <p v-if="loading" class="mt-4 text-center text-sm text-slate-400">{{ t('search.loading') }}</p>

@@ -1,8 +1,10 @@
+import { netAmount } from './amount'
 import { fieldValue, optionLabel, resolveText } from './fields'
 
-// Totals for a set of expenses, plus one ranked breakdown per dropdown field in the layout.
-export function summarizeMonth(items, fields, t) {
-  const total = items.reduce((s, r) => s + r.amount, 0)
+// Totals for a set of expenses (each net of its 分帳 share), plus one ranked breakdown per dropdown field in the layout.
+// `sums`: expense id -> total of its split amounts.
+export function summarizeMonth(items, fields, t, sums) {
+  const total = items.reduce((s, r) => s + netAmount(r, sums), 0)
 
   const groups = fields
     .filter((f) => f.type === 'dropdown')
@@ -12,7 +14,7 @@ export function summarizeMonth(items, fields, t) {
         const v = fieldValue(r, f.id)
         if (v === '' || v == null) continue
         const g = byValue.get(v) ?? { value: v, label: optionLabel(f, v, t), amount: 0, count: 0 }
-        g.amount += r.amount
+        g.amount += netAmount(r, sums)
         g.count += 1
         byValue.set(v, g)
       }

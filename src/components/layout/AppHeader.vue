@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/useAuth'
 import { NAV_ITEMS } from '@/constants/navigation'
+import NavBadge from './NavBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const { t } = useI18n()
@@ -22,7 +23,7 @@ const { user, logout } = useAuth()
           :active-class="item.exact ? '' : '!font-semibold !text-blue-600'"
           :exact-active-class="item.exact ? '!font-semibold !text-blue-600' : ''"
         >
-          {{ t(item.label) }}
+          {{ t(item.label) }}<NavBadge v-if="item.badge" :name="item.badge" />
         </router-link>
       </nav>
       <span class="flex-1" />

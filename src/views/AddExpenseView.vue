@@ -11,10 +11,10 @@ const { uid } = useAuth()
 const { fields, loaded, error: layoutError } = useFormLayout()
 
 const formRef = ref(null)
-const add = useAction((values) => createExpense(uid.value, values))
+const add = useAction((values, pending) => createExpense(uid.value, values, pending))
 
-async function onSubmit(values) {
-  if (await add.run(values)) formRef.value.reset()
+async function onSubmit(values, pending) {
+  if (await add.run(values, pending)) formRef.value.reset()
 }
 </script>
 

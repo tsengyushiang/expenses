@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatNTD } from '@/utils/format'
 import { summarize } from '@/utils/fields'
+import { useSplits } from '@/composables/useSplits'
 
 const props = defineProps({
   expense: { type: Object, required: true },
@@ -13,6 +14,8 @@ const props = defineProps({
 })
 const { t } = useI18n()
 
+const { sums } = useSplits()
+const deducted = computed(() => sums.value.get(props.expense.id) || 0)
 const summary = computed(() => summarize(props.fields, props.expense, t))
 </script>
 
@@ -34,6 +37,12 @@ const summary = computed(() => summarize(props.fields, props.expense, t))
         <span v-if="summary.subtitle" class="block truncate text-xs text-slate-400">{{ summary.subtitle }}</span>
       </span>
     </span>
-    <span class="font-semibold tabular-nums">{{ formatNTD(expense.amount) }}</span>
+    <span class="shrink-0 text-right">
+      <span class="block font-semibold tabular-nums">{{ formatNTD(expense.amount - deducted) }}</span>
+      <span v-if="deducted" class="block text-xs tabular-nums text-slate-400">
+        {{ t('split.original', { amount: formatNTD(expense.amount), deducted: formatNTD(deducted) }) }}
+      </span>
+      <span v-if="expense.splitPending" class="mt-0.5 inline-block rounded bg-amber-100 px-1.5 text-xs text-amber-700">{{ t('split.label') }}</span>
+    </span>
   </router-link>
 </template>

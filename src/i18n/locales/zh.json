@@ -3,7 +3,8 @@
   "nav": {
     "add": "新增",
     "records": "紀錄",
-    "search": "搜尋"
+    "search": "搜尋",
+    "split": "待分帳"
   },
   "auth": {
     "login": "使用 Google 登入",
@@ -94,5 +95,18 @@
   },
   "app": {
     "version": "版本"
+  },
+  "split": {
+    "label": "待分帳",
+    "placeholder": "分帳金額",
+    "add": "新增",
+    "remove": "刪除這筆分帳",
+    "empty": "沒有待分帳的項目",
+    "summary": "共 {n} 筆待分帳 · 已從總額扣除 {amount}",
+    "tooMuch": "分帳金額合計不能超過消費金額",
+    "total": "分帳合計 {total} · 實際花費 {net}",
+    "original": "原 {amount} · 扣 {deducted}",
+    "done": "完成分帳",
+    "finished": "已完成分帳"
   }
 }

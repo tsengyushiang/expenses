@@ -1,6 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { NAV_ITEMS } from '@/constants/navigation'
+import NavBadge from './NavBadge.vue'
 
 const { t } = useI18n()
 </script>
@@ -21,7 +22,7 @@ const { t } = useI18n()
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path :d="item.icon" />
       </svg>
-      {{ t(item.label) }}
+      <span>{{ t(item.label) }}<NavBadge v-if="item.badge" :name="item.badge" /></span>
     </router-link>
   </nav>
 </template>
