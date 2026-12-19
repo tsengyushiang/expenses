@@ -14,14 +14,16 @@ export function defaultValue(field) {
   return ''
 }
 
+export function optionLabel(field, value, t) {
+  const option = field.options?.find((o) => o.value === value)
+  return option ? resolveText(option, t) : String(value)
+}
+
 export function displayValue(field, rec, t) {
   const v = fieldValue(rec, field.id)
   if (v === '' || v == null) return ''
   if (field.id === 'amount') return formatNTD(v)
-  if (field.type === 'dropdown') {
-    const option = field.options?.find((o) => o.value === v)
-    return option ? resolveText(option, t) : String(v)
-  }
+  if (field.type === 'dropdown') return optionLabel(field, v, t)
   return String(v)
 }
 

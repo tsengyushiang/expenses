@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/useAuth'
@@ -20,6 +20,10 @@ const { fields, loaded: layoutLoaded } = useFormLayout()
 
 const expense = ref(null)
 const missing = ref(false)
+const backTo = computed(() => ({
+  name: 'records',
+  query: expense.value?.date ? { m: expense.value.date.slice(0, 7) } : {},
+}))
 const editing = ref(false)
 
 const save = useAction((values) => updateExpense(uid.value, props.id, values))
@@ -40,12 +44,12 @@ async function onSave(values) {
 
 async function onDelete() {
   if (!confirm(t('message.confirmDelete'))) return
-  if (await remove.run()) router.replace({ name: 'records' })
+  if (await remove.run()) router.replace(backTo.value)
 }
 </script>
 
 <template>
-  <router-link :to="{ name: 'records' }" class="text-sm text-blue-600 hover:underline">
+  <router-link :to="backTo" class="text-sm text-blue-600 hover:underline">
     ← {{ t('action.back') }}
   </router-link>
   <StatusMessage class="mt-3 block" :status="load.status.value === 'error' ? 'error' : null" :error="load.error.value" />

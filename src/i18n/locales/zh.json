@@ -62,5 +62,13 @@
       "date": "日期",
       "dropdown": "下拉選單"
     }
+  },
+  "summary": {
+    "records": "{n} 筆"
+  },
+  "month": {
+    "prev": "上個月",
+    "next": "下個月",
+    "pick": "選擇月份"
   }
 }

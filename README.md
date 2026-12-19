@@ -108,6 +108,15 @@ Tap the sliders icon in the header (next to the language switch). It opens a sep
 
 The records list and detail page follow the layout too. The list row shows the first dropdown or text field as its title, and the other filled-in fields after the date.
 
+## Records page (monthly view)
+
+The **Records** page shows one month at a time. Use ‹ › or the month picker to move between months. The month is kept in the URL (`#/records?m=2026-11`), so it survives a reload and coming back from a record.
+
+- **Summary:** the month's net total and record count, then one ranked bar list per dropdown field in your form layout (for example category and payment method). Hover a bar for its share of the month and its record count. Negative amounts (refunds) are subtracted and drawn in gray.
+- **List:** the month's records, newest first, each with a Delete button. Tap a row to open its detail page, and **Back** returns to that record's month.
+- **Cost:** only the selected month is read from Firestore, so reads don't grow as your history does. The query filters on `date`, which needs no extra Firestore index.
+- **Grouping:** records belong to the month of their `date` field, the date shown on the record.
+
 ## Environment variables
 
 The Firebase config is read from `VITE_FIREBASE_*` variables (see `src/config/firebase.js`). No keys are stored in the source code.
@@ -211,10 +220,10 @@ src/
 ├── i18n/          vue-i18n setup and locales/{zh,en}.json
 ├── router/        routes (hash history, lazy-loaded views)
 ├── services/      Firestore and Auth calls (expenses, form layout)
-├── composables/   useAuth, useExpenses, useFormLayout, useAction
-├── utils/         NTD and date formatting, form field helpers
+├── composables/   useAuth, useMonthlyExpenses, useFormLayout, useAction
+├── utils/         NTD and date formatting, month helpers, form field helpers, monthly summary
 ├── components/    layout/, ui/, expense/
-└── views/         AddExpenseView, ExpenseListView, ExpenseDetailView
+└── views/         AddExpenseView, FormLayoutView, ExpenseListView (monthly), ExpenseDetailView
 ```
 
 Views and components never call Firebase directly. They go through composables, which call services.

@@ -7,6 +7,10 @@ const layoutRef = (uid) => doc(db, 'users', uid, 'settings', 'formLayout')
 export const subscribeLayout = (uid, cb, onError) =>
   onSnapshot(layoutRef(uid), (snap) => cb(snap.exists() ? snap.data().fields : null), onError)
 
-export const saveLayout = (uid, fields) => setDoc(layoutRef(uid), { fields, updatedAt: serverTimestamp() })
+// Firestore rejects `undefined` values, so drop them before writing.
+const stripUndefined = (v) => JSON.parse(JSON.stringify(v))
+
+export const saveLayout = (uid, fields) =>
+  setDoc(layoutRef(uid), { fields: stripUndefined(fields), updatedAt: serverTimestamp() })
 
 export const resetLayout = (uid) => deleteDoc(layoutRef(uid))
