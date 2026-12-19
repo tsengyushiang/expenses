@@ -7,7 +7,7 @@ import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const { t } = useI18n()
-const { user, ready, login } = useAuth()
+const { user, ready, login, authError } = useAuth()
 const loginError = ref('')
 
 async function onLogin() {
@@ -27,7 +27,7 @@ async function onLogin() {
     <p v-if="!ready" class="text-slate-400">…</p>
     <div v-else-if="!user" class="flex flex-col items-center gap-3 py-16">
       <BaseButton variant="primary" @click="onLogin">{{ t('auth.login') }}</BaseButton>
-      <p v-if="loginError" class="text-sm text-red-600">{{ loginError }}</p>
+      <p v-if="loginError || authError" class="text-sm text-red-600">{{ loginError || authError }}</p>
     </div>
     <router-view v-else />
   </main>

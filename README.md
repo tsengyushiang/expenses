@@ -121,7 +121,7 @@ VITE_FIREBASE_APP_ID=1:123456789012:web:abc123
 2. Select the **Variables** tab and click **New repository variable**.
 3. Add all six variables from the table, with the same names and values as `.env.local`.
 
-`.github/workflows/deploy.yml` passes them to the build step. After adding or changing a variable, re-run the workflow (**Actions → Deploy to GitHub Pages → Run workflow**) because values are baked in at build time.
+`.github/workflows/deploy.yml` passes them to the build step. After adding or changing a variable, start a new run (**Actions → Deploy to GitHub Pages → Run workflow**) because values are baked in at build time. Use **Run workflow**, not **Re-run jobs** (see Troubleshooting).
 
 ### Are these secret?
 
@@ -133,10 +133,23 @@ For extra protection, restrict the API key to your domains in Google Cloud Conso
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the app and publishes it.
 
-1. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+1. **Enable GitHub Pages first.** In the repository, open **Settings → Pages**, and under **Build and deployment** set **Source** to **GitHub Actions**.
+   If you skip this, the deploy job fails (see [Troubleshooting](#troubleshooting)).
 2. Add the six repository variables ([instructions](#github-pages-repository-variables)). If they are missing, the deployed page is blank with a "Missing Firebase config" error in the console.
 3. Push to `main`.
 4. Complete step 3 above for your `github.io` domain.
+
+## Install on your phone (Add to Home Screen)
+
+The app ships a web app manifest and icons (`public/manifest.webmanifest`, `public/icons/`), so it opens full-screen like a native app. There is no install button in the page. Use the browser menu:
+
+- **iPhone / iPad (Safari):** open the site → tap **Share** (square with an arrow) → scroll down → **Add to Home Screen** → **Add**. If you can't see it, scroll to the bottom of the share sheet and tap **Edit Actions**.
+- **Android (Chrome):** open the site → tap the **⋮** menu → **Install app** (or **Add to Home screen**).
+
+Notes:
+- Safari and the home-screen app don't share logins on iOS. You sign in again the first time you open the icon.
+- Google sign-in uses a popup and falls back to a redirect if the popup is blocked. If sign-in doesn't complete inside the home-screen app, open the site in Safari instead and use it there. To make the icon open as a normal Safari tab, set `"display": "browser"` in `public/manifest.webmanifest` and remove the `apple-mobile-web-app-capable` tag in `index.html`.
+- The icons are generated PNGs (180, 192 and 512 px). Replace the files in `public/icons/` with your own artwork using the same names and sizes.
 
 ## Troubleshooting
 
@@ -149,11 +162,14 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the app and 
 | Save fails with `timeout` | The Firestore database doesn't exist yet (step 4). |
 | Save or list fails with `permission-denied` | The rules aren't published, or you're signed out (step 4). |
 | Blank page, console says "Missing Firebase config" | The `VITE_FIREBASE_*` values are missing. Locally, create `.env.local`. On GitHub, add the repository variables. |
+| Deploy fails with `Multiple artifacts named "github-pages" were unexpectedly found` | The run was retried with **Re-run jobs**, which uploads a second artifact into the same run. Start a fresh run instead: **Actions → Deploy to GitHub Pages → Run workflow**. Always use **Run workflow** (or push a commit) rather than the Re-run buttons. |
+| Deploy job fails with `Get Pages site failed`, `HttpError: Not Found` or "Ensure GitHub Pages has been enabled" | GitHub Pages isn't enabled for the repo. Open **Settings → Pages**, set **Source** to **GitHub Actions**, then start a new run (**Actions → Deploy to GitHub Pages → Run workflow**). Pages on a private repo needs a paid GitHub plan, so make the repo public if the Pages settings are missing or locked. |
 | Page is blank or 404 on GitHub Pages | Pages source isn't set to GitHub Actions, or the repo name doesn't match `base` in `vite.config.js`. |
 
 ## Project structure
 
 ```
+public/            manifest.webmanifest and app icons
 src/
 ├── config/        Firebase initialization (reads VITE_FIREBASE_* env vars)
 ├── constants/     categories, navigation

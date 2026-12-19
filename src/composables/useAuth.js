@@ -1,8 +1,14 @@
 import { ref, computed } from 'vue'
-import { subscribeAuth, signIn, signOutUser } from '@/services/authService'
+import { completeRedirectSignIn, subscribeAuth, signIn, signOutUser } from '@/services/authService'
 
 const user = ref(null)
 const ready = ref(false)
+const authError = ref('')
+
+completeRedirectSignIn().catch((e) => {
+  console.error(e)
+  authError.value = e.code || e.message
+})
 
 subscribeAuth((u) => {
   user.value = u
@@ -13,6 +19,7 @@ export function useAuth() {
   return {
     user,
     ready,
+    authError,
     uid: computed(() => user.value?.uid),
     login: signIn,
     logout: signOutUser,
