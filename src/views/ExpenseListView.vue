@@ -9,7 +9,8 @@ import { fieldValue } from '@/utils/fields'
 import { buildSlices, sliceColors } from '@/utils/pie'
 import { summarizeMonth } from '@/utils/summary'
 import ExpenseListItem from '@/components/expense/ExpenseListItem.vue'
-import MonthSummary from '@/components/expense/MonthSummary.vue'
+import { formatNTD } from '@/utils/format'
+import SummaryDialog from '@/components/expense/SummaryDialog.vue'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
 
 const { t } = useI18n()
@@ -61,7 +62,13 @@ const navBtn =
   <StatusMessage class="mt-3 block" :status="error ? 'error' : null" :error="error" />
 
   <div class="mt-4 grid gap-4 transition-opacity" :class="loading ? 'opacity-60' : ''">
-    <MonthSummary v-if="items.length" :summary="summary" />
+    <div v-if="items.length" class="flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm">
+      <div class="min-w-0">
+        <p class="text-sm text-slate-500">{{ t('message.total') }} · {{ t('summary.records', { n: summary.count }) }}</p>
+        <p class="truncate text-3xl font-semibold leading-tight text-slate-900">{{ formatNTD(summary.total) }}</p>
+      </div>
+      <SummaryDialog :summary="summary" />
+    </div>
     <p v-else-if="!loading" class="text-center text-sm text-slate-400">{{ t('message.empty') }}</p>
 
     <div class="grid gap-2">

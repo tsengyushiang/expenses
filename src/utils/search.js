@@ -26,7 +26,7 @@ const normalizeNumeric = (w) => w.replace(/,/g, '').replace(/\//g, '-')
 
 // Words are separated by spaces and ALL must match, and they may match different fields: "日常 房租"
 // finds a 日常 record whose note says 房租. Text words are fuzzy (a typo away still matches). Best match
-// first; ties keep the index order, which is newest first.
+// first here; the page re-sorts the results newest first.
 export function runSearch(index, query) {
   const words = query.trim().split(/\s+/).filter(Boolean)
   if (!words.length) return []
@@ -48,4 +48,10 @@ export function runSearch(index, query) {
     if (!acc.size) return []
   }
   return [...acc.values()].sort((a, b) => a.score - b.score).map((a) => a.rec)
+}
+
+// Whether a record's date is inside the (inclusive) range; either end may be empty = open.
+export const inRange = (rec, start, end) => {
+  const d = rec.date ?? ''
+  return (!start || d >= start) && (!end || d <= end)
 }

@@ -24,7 +24,9 @@ const missing = ref(false)
 // Back goes to the search we came from, otherwise to the month the record belongs to.
 const backTo = computed(() => {
   if (route.query.from === 'search') {
-    return { name: 'search', query: typeof route.query.q === 'string' && route.query.q ? { q: route.query.q } : {} }
+    const query = {}
+    for (const k of ['q', 'start', 'end']) if (typeof route.query[k] === 'string' && route.query[k]) query[k] = route.query[k]
+    return { name: 'search', query }
   }
   return { name: 'records', query: expense.value?.date ? { m: expense.value.date.slice(0, 7) } : {} }
 })

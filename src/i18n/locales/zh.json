@@ -22,7 +22,8 @@
     "edit": "編輯",
     "cancel": "取消",
     "delete": "刪除",
-    "back": "返回"
+    "back": "返回",
+    "close": "關閉"
   },
   "message": {
     "saved": "已儲存",
@@ -68,7 +69,9 @@
   "summary": {
     "records": "{n} 筆",
     "other": "其他",
-    "notInPie": "負數（如退款）不列入圓餅圖"
+    "notInPie": "負數（如退款）不列入圓餅圖",
+    "open": "統計圖表",
+    "title": "統計圖表"
   },
   "month": {
     "prev": "上個月",
@@ -79,11 +82,15 @@
   "search": {
     "placeholder": "搜尋備註、類別、金額、日期…",
     "loading": "讀取歷史紀錄中…",
-    "hint": "輸入關鍵字，可以打錯字；多個關鍵字用空白分隔",
+    "hint": "輸入關鍵字，可以打錯字；多個關鍵字用空白分隔。也可以只選日期區間",
     "available": "共 {n} 筆紀錄可搜尋",
     "found": "找到 {n} 筆",
     "none": "找不到符合的紀錄",
-    "more": "顯示更多（還有 {n} 筆）"
+    "more": "顯示更多（還有 {n} 筆）",
+    "start": "從",
+    "end": "到",
+    "clearRange": "清除日期",
+    "rangeBackwards": "開始日期不能晚於結束日期"
   },
   "app": {
     "version": "版本"
