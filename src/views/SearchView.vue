@@ -9,6 +9,7 @@ import { buildSearchIndex, inRange, runSearch } from '@/utils/search'
 import { compareExpenses } from '@/utils/sort'
 import { netAmount } from '@/utils/amount'
 import { useSplits } from '@/composables/useSplits'
+import { track } from '@/services/analytics'
 import { summarizeMonth } from '@/utils/summary'
 import ExpenseListItem from '@/components/expense/ExpenseListItem.vue'
 import SummaryDialog from '@/components/expense/SummaryDialog.vue'
@@ -56,6 +57,14 @@ watch([start, end], () => {
   if (start.value > today) start.value = today
   if (end.value > today) end.value = today
 })
+// One event per finished search; says whether keywords / a date range were used and how many matched, not what was typed.
+watch(
+  [term, start, end],
+  ([q, s, e]) => {
+    if (q || s || e) track('search', { has_keyword: !!q, has_date_range: !!(s || e), result_count: results.value.length })
+  },
+  { flush: 'post' },
+)
 const rangeBackwards = computed(() => !!(start.value && end.value && start.value > end.value))
 const clearRange = () => {
   start.value = ''

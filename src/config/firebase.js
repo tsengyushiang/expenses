@@ -20,7 +20,10 @@ if (missing.length) {
   throw new Error(`Missing Firebase config: ${missing.join(', ')}. Copy .env.example to .env.local and fill it in.`)
 }
 
-const app = initializeApp(firebaseConfig)
+// Optional: turns on usage analytics (see services/analytics.js). Not part of the required config.
+export const measurementId = env.VITE_FIREBASE_MEASUREMENT_ID || ''
+
+export const app = initializeApp({ ...firebaseConfig, ...(measurementId ? { measurementId } : {}) })
 
 export const auth = getAuth(app)
 export const db = getFirestore(app)

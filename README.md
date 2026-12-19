@@ -100,6 +100,23 @@ The form layout is stored at `users/{uid}/settings/formLayout`:
 
 If the document doesn't exist, the built-in default layout is used. It follows the old Google Sheet's form: a date first (defaults to today), then 消費金額, 消費項目 (吃的, 日常, 娛樂, 貓咪, 租車), 消費方式 (現金, 刷卡, 轉帳) and 備註. **Reset to default** on the form editor returns to it.
 
+## Usage analytics
+
+The deployed app reports what is used to Firebase (Google) Analytics. Open **Firebase console → Analytics → Events** (reports can take up to a day; **Realtime** is faster).
+
+It is off unless `VITE_FIREBASE_MEASUREMENT_ID` is set (in `.env.local` for `npm run dev`, and as a GitHub repository variable for the deployed app). Events say what was done, never the content: no amounts, notes, categories, search words or user ids are sent. See `src/services/analytics.js`.
+
+**Testing it locally.** With the id in `.env.local`, `npm run dev` sends events in debug mode: open **Firebase console → Analytics → DebugView** and use the app, and each event appears within seconds. Careful: Google does not keep debug events out of the regular reports. They land in the same Events report as real use, with `localhost` as the hostname. To keep them out, add a *developer traffic* data filter in Google Analytics (Admin → Data collection and modification → Data filters), or leave the id out of `.env.local` when you aren't testing.
+
+| Event | When |
+| --- | --- |
+| `screen_view` | each page opened (`firebase_screen`: add, records, record-detail, split, search, layout) |
+| `expense_add` / `expense_edit` / `expense_delete` | a record is saved or deleted (`expense_add` has `pending_split`) |
+| `search` | a search finished (`has_keyword`, `has_date_range`, `result_count`) |
+| `summary_open` | the charts popup is opened |
+| `split_toggle` / `split_add` / `split_remove` | 待分帳 is ticked, a split amount is added or removed |
+| `layout_save` / `layout_reset` | the form layout is saved or reset |
+
 ## Customizing the form
 
 Tap the sliders icon in the header. It opens a separate page (`#/layout`) where you change what the form asks for. Your layout is saved to Firebase, so it applies on every device you sign in on.
@@ -150,6 +167,7 @@ Firebase shows these as a `firebaseConfig` object in **Project settings → Gene
 | `storageBucket` | `VITE_FIREBASE_STORAGE_BUCKET` | `my-project.firebasestorage.app` |
 | `messagingSenderId` | `VITE_FIREBASE_MESSAGING_SENDER_ID` | `123456789012` |
 | `appId` | `VITE_FIREBASE_APP_ID` | `1:123456789012:web:abc123` |
+| `measurementId` (optional) | `VITE_FIREBASE_MEASUREMENT_ID` | `G-XXXXXXXXXX` |
 
 `measurementId` (Analytics) isn't used, so you can skip it.
 
@@ -168,6 +186,7 @@ VITE_FIREBASE_PROJECT_ID=my-project
 VITE_FIREBASE_STORAGE_BUCKET=my-project.firebasestorage.app
 VITE_FIREBASE_MESSAGING_SENDER_ID=123456789012
 VITE_FIREBASE_APP_ID=1:123456789012:web:abc123
+VITE_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 
 - No quotes and no spaces around `=`.

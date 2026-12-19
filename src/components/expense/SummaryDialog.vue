@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { formatNTD } from '@/utils/format'
 import PieBreakdown from './PieBreakdown.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { track } from '@/services/analytics'
 
 // A "統計圖表" button that opens the total and the pie charts of `summary` in a popup.
 defineProps({ summary: { type: Object, required: true }, disabled: Boolean })
@@ -13,6 +14,7 @@ const open = ref(false)
 const onKey = (e) => e.key === 'Escape' && (open.value = false)
 // While the popup is open the page behind it must not scroll, and Esc closes it.
 watch(open, (isOpen) => {
+  if (isOpen) track('summary_open')
   document.body.style.overflow = isOpen ? 'hidden' : ''
   if (isOpen) window.addEventListener('keydown', onKey)
   else window.removeEventListener('keydown', onKey)

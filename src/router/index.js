@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { track } from '@/services/analytics'
 
-export default createRouter({
+const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'add', component: () => import('@/views/AddExpenseView.vue') },
@@ -16,3 +17,12 @@ export default createRouter({
     },
   ],
 })
+
+// One screen_view per page, named by route (add, records, record-detail, ...), so record ids never leave the app.
+// Not page_view: Google already sends that itself on every URL change, and sending it too would count twice.
+router.afterEach((to) => {
+  const screen = String(to.name ?? 'unknown')
+  track('screen_view', { firebase_screen: screen, firebase_screen_class: screen })
+})
+
+export default router

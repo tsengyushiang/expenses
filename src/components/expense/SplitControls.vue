@@ -8,6 +8,7 @@ import { addSplit, deleteSplit, setSplitPending } from '@/services/expenseServic
 import { formatNTD } from '@/utils/format'
 import { netAmount } from '@/utils/amount'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { track } from '@/services/analytics'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
 
 // The 待分帳 part of one record, on its page: a checkbox, the split amounts recorded against it (any
@@ -33,9 +34,24 @@ const run = (fn) => async (...a) => {
   await fn(...a)
   emit('changed')
 }
-const setPending = useAction(run((pending) => setSplitPending(uid.value, props.expense.id, pending)))
-const add = useAction(run(() => addSplit(uid.value, props.expense.id, value.value)))
-const remove = useAction(run((id) => deleteSplit(uid.value, id)))
+const setPending = useAction(
+  run(async (pending) => {
+    await setSplitPending(uid.value, props.expense.id, pending)
+    track('split_toggle', { pending: !!pending })
+  }),
+)
+const add = useAction(
+  run(async () => {
+    await addSplit(uid.value, props.expense.id, value.value)
+    track('split_add')
+  }),
+)
+const remove = useAction(
+  run(async (id) => {
+    await deleteSplit(uid.value, id)
+    track('split_remove')
+  }),
+)
 
 async function onAdd() {
   if (canAdd.value && (await add.run())) text.value = ''

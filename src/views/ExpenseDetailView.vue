@@ -8,6 +8,7 @@ import { useFormLayout } from '@/composables/useFormLayout'
 import { deleteExpense, getExpense, updateExpense } from '@/services/expenseService'
 import { formatDateTime, formatNTD } from '@/utils/format'
 import { useSplits } from '@/composables/useSplits'
+import { track } from '@/services/analytics'
 import { displayValue, resolveText } from '@/utils/fields'
 import ExpenseForm from '@/components/expense/ExpenseForm.vue'
 import SplitControls from '@/components/expense/SplitControls.vue'
@@ -51,6 +52,7 @@ const refresh = async () => (expense.value = await getExpense(uid.value, props.i
 
 async function onSave(values, pending) {
   if (await save.run(values, pending)) {
+    track('expense_edit')
     expense.value = await getExpense(uid.value, props.id)
     editing.value = false
   }
@@ -58,7 +60,10 @@ async function onSave(values, pending) {
 
 async function onDelete() {
   if (!confirm(t('message.confirmDelete'))) return
-  if (await remove.run()) router.replace(backTo.value)
+  if (await remove.run()) {
+    track('expense_delete')
+    router.replace(backTo.value)
+  }
 }
 </script>
 

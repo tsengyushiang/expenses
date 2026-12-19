@@ -5,6 +5,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useAction } from '@/composables/useAction'
 import { useFormLayout } from '@/composables/useFormLayout'
 import { resetLayout, saveLayout } from '@/services/layoutService'
+import { track } from '@/services/analytics'
 import FormLayoutEditor from '@/components/expense/FormLayoutEditor.vue'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
 
@@ -13,13 +14,19 @@ const router = useRouter()
 const { uid } = useAuth()
 const { fields, loaded, error: loadError } = useFormLayout()
 
-const save = useAction((f) => saveLayout(uid.value, f))
+const save = useAction(async (f) => {
+  await saveLayout(uid.value, f)
+  track('layout_save', { field_count: f.length })
+})
 const reset = useAction(() => resetLayout(uid.value))
 
 async function onReset() {
   if (!confirm(t('layout.confirmReset'))) return
   // Back to the form: the editor's draft is built once, so leaving avoids showing stale fields.
-  if (await reset.run()) router.push({ name: 'add' })
+  if (await reset.run()) {
+    track('layout_reset')
+    router.push({ name: 'add' })
+  }
 }
 </script>
 

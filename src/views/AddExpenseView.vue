@@ -4,6 +4,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useAction } from '@/composables/useAction'
 import { useFormLayout } from '@/composables/useFormLayout'
 import { createExpense } from '@/services/expenseService'
+import { track } from '@/services/analytics'
 import ExpenseForm from '@/components/expense/ExpenseForm.vue'
 import StatusMessage from '@/components/ui/StatusMessage.vue'
 
@@ -14,7 +15,10 @@ const formRef = ref(null)
 const add = useAction((values, pending) => createExpense(uid.value, values, pending))
 
 async function onSubmit(values, pending) {
-  if (await add.run(values, pending)) formRef.value.reset()
+  if (await add.run(values, pending)) {
+    track('expense_add', { pending_split: !!pending })
+    formRef.value.reset()
+  }
 }
 </script>
 
