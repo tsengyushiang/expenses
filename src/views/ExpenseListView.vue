@@ -173,14 +173,15 @@ const navBtn =
         class="w-full !text-base"
       />
     </label>
-    <div class="grid grid-cols-2 gap-2">
-      <label class="grid gap-1 text-xs text-slate-500">
+    <!-- minmax(0, …) and min-w-0: a date input has a wide intrinsic size on phones, and without them it pushes past the card. -->
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+      <label class="grid min-w-0 gap-1 text-xs text-slate-500">
         {{ t('search.start') }}
-        <input v-model="start" type="date" :max="end || today" class="w-full !px-2 !text-sm" />
+        <input v-model="start" type="date" :max="end || today" class="w-full min-w-0 !px-2 !text-sm" />
       </label>
-      <label class="grid gap-1 text-xs text-slate-500">
+      <label class="grid min-w-0 gap-1 text-xs text-slate-500">
         {{ t('search.end') }}
-        <input v-model="end" type="date" :min="start || undefined" :max="today" class="w-full !px-2 !text-sm" />
+        <input v-model="end" type="date" :min="start || undefined" :max="today" class="w-full min-w-0 !px-2 !text-sm" />
       </label>
     </div>
     <p v-if="rangeBackwards" class="text-sm text-red-600">{{ t('search.rangeBackwards') }}</p>
