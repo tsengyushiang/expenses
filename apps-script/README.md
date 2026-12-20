@@ -25,7 +25,8 @@ Also note your **project id** and **project number** (**Project settings → Gen
        "https://www.googleapis.com/auth/datastore",
        "https://www.googleapis.com/auth/script.external_request",
        "https://www.googleapis.com/auth/script.scriptapp",
-       "https://www.googleapis.com/auth/script.send_mail"
+       "https://www.googleapis.com/auth/script.send_mail",
+       "https://mail.google.com/"
      ]
    }
    ```
@@ -38,10 +39,11 @@ const CONFIG = {
   PROJECT_ID: 'your-firebase-project-id', // Firebase console → Project settings → Project ID
   UID: 'your-firebase-user-uid',          // Firebase console → Authentication → Users → User UID
   TO: 'tsengyushiang@gmail.com',
-  DAYS_AGO: 0,                            // 0 = report today's records, 1 = yesterday's
+  SUBJECT: '每日消費報表',                  // same subject every day = one Gmail thread
+  DAYS_AGO: 1,                            // 0 = report today's records, 1 = yesterday's
   SEND_WHEN_EMPTY: true,                  // send a "no records" email on days with nothing
   TIME_ZONE: 'Asia/Taipei',
-  HOUR: 21,                               // installTrigger() sends at about this hour (0-23)
+  HOUR: 16,                               // installTrigger() sends at about this hour (0-23). 16 = just after Firestore's quota reset (00:00 Pacific = 16:00 Taipei in winter, 15:00 in summer)
 };
 
 // Names for the built-in form fields. Fields you add yourself carry their own label in your saved layout.
@@ -51,7 +53,30 @@ const BASE = () =>
   'https://firestore.googleapis.com/v1/projects/' + CONFIG.PROJECT_ID + '/databases/(default)/documents';
 const USER = () => BASE() + '/users/' + CONFIG.UID;
 
+// Never fails silently: if anything goes wrong (Firestore quota, permissions, ...), you get an email with the error instead.
 function sendDailyReport() {
+  try {
+    buildAndSendReport();
+  } catch (err) {
+    sendInThread(
+      '<div style="font-family:sans-serif;max-width:560px"><h2 style="margin:0 0 8px">⚠️ 每日消費報表寄送失敗</h2>' +
+        '<p>報表無法產生，原因如下（例如 Firestore 配額用完）：</p>' +
+        '<pre style="white-space:pre-wrap;background:#f5f5f5;padding:8px">' + esc(String((err && err.message) || err)) + '</pre></div>',
+    );
+  }
+}
+
+// Every report uses the same subject. Later ones are replies to the first, so Gmail keeps them in one thread.
+function sendInThread(htmlBody) {
+  const thread = GmailApp.search('in:sent to:' + CONFIG.TO + ' subject:"' + CONFIG.SUBJECT + '"', 0, 1)[0];
+  if (thread) {
+    thread.reply('請使用支援 HTML 的信箱檢視。', { htmlBody: htmlBody, name: 'Expenses' });
+  } else {
+    MailApp.sendEmail({ to: CONFIG.TO, subject: CONFIG.SUBJECT, htmlBody: htmlBody, name: 'Expenses' });
+  }
+}
+
+function buildAndSendReport() {
   const date = Utilities.formatDate(
     new Date(Date.now() - CONFIG.DAYS_AGO * 86400000),
     CONFIG.TIME_ZONE,
@@ -69,12 +94,7 @@ function sendDailyReport() {
   });
 
   const total = rows.reduce((sum, r) => sum + r.net, 0);
-  MailApp.sendEmail({
-    to: CONFIG.TO,
-    subject: '每日消費報表 ' + date + '：' + money(total) + '（' + rows.length + ' 筆）',
-    htmlBody: renderHtml(date, rows, total, fields),
-    name: 'Expenses',
-  });
+  sendInThread(renderHtml(date, rows, total, fields));
 }
 
 // ---------- Firestore (REST) ----------
@@ -245,14 +265,14 @@ A new script uses a hidden Google Cloud project that doesn't have Firestore. Wit
 1. In the editor, pick `sendDailyReport` in the function dropdown and click **Run**.
 2. Google asks you to authorize. If it says **Google hasn't verified this app**, click **Advanced → Go to Expenses daily report (unsafe)** and allow it. The warning appears because it's your own unpublished script.
 3. Check the inbox of `tsengyushiang@gmail.com`. Add a record in the app first, or the email says there are no records.
-4. Pick `installTrigger` and click **Run** once. The report is now sent every day at about 21:00 (Taipei). Check it under **Triggers** (clock icon).
+4. Pick `installTrigger` and click **Run** once. The report is now sent every day at about 16:00 (Taipei), right after Firestore's daily quota reset. Check it under **Triggers** (clock icon).
 
 ## Changing it
 
 | To change | Edit |
 | --- | --- |
-| Send time | `HOUR`, then run `installTrigger` again |
-| Report yesterday instead of today (for example, send at 08:00) | `DAYS_AGO: 1`, and `HOUR: 8` |
+| Send time | `HOUR`, then run `installTrigger` again. The default 16 follows the Firestore quota reset; use 15 during US daylight saving time (March to November). The default `DAYS_AGO: 1` reports the whole previous day |
+| Report today instead of yesterday | `DAYS_AGO: 0` (records added after the send time are missed) |
 | Skip days with no records | `SEND_WHEN_EMPTY: false` |
 | Another recipient | `TO` |
 
@@ -262,12 +282,12 @@ A new script uses a hidden Google Cloud project that doesn't have Firestore. Wit
 - **Cost.** One query for the day's records, one read of the splits collection and one read of the layout. That is a few reads a day, far inside the free tier.
 - **Dropdown names** come from your saved form layout, so renamed options show their current name. An option you deleted from the layout shows its stored value.
 - **Limits.** `MailApp` allows about 100 emails a day on a free Google account, and a script run can last up to 6 minutes. One email a day is far below both.
-- **Failures.** If a run fails, Apps Script emails you a summary of the error. See details under **Executions** in the script editor.
+- **Failures.** If the report can't be built (for example the Firestore quota is used up), the script still emails `TO` a "報表失敗" message with the error. Apps Script itself only emails you if that failure email can't be sent either. See details under **Executions** in the script editor.
 
 | Error | Fix |
 | --- | --- |
 | 專案編號無效 / `Invalid project number` when setting the GCP project | Check these in order: (1) enter the all-digit **project number** (for example `123456789012`), not the project id such as `my-project`, with no spaces; (2) the script and the Firebase project are on the **same Google account**, so open script.google.com in the account that owns the Firebase project (check the avatar at the top right, and the `/u/0/` part of the URL if you're signed in to several accounts); (3) that account has **Editor** or **Owner** on the project (Google Cloud Console → IAM); (4) both are under the same Workspace organization, or both are personal accounts, because a personal script can't be moved to a project owned by an organization. |
-| `Firestore 429: Quota exceeded` (`RESOURCE_EXHAUSTED`) | Firestore's quota ran out, and the script's three requests are far too few to cause that. Open Firebase console → Firestore Database → **Usage** and look at today's reads. The free Spark plan allows 50,000 reads a day, and the quota resets at midnight Pacific time (about 15:00 Taipei). If reads are at the limit, wait for the reset or upgrade to the Blaze plan, which still has the same free amount. If reads are low, open Google Cloud Console → APIs & Services → **Cloud Firestore API → Quotas** for the project from step 3 and see which limit is at 100%. |
+| `Firestore 429: Quota exceeded` (`RESOURCE_EXHAUSTED`) | Firestore's quota ran out, and the script's three requests are far too few to cause that. Open Firebase console → Firestore Database → **Usage** and look at today's reads. The free Spark plan allows 50,000 reads a day, and the quota resets at midnight Pacific time (16:00 Taipei in winter, 15:00 in summer; the default send time is 16:00, so use `HOUR: 15` in summer). If reads are at the limit, wait for the reset or upgrade to the Blaze plan, which still has the same free amount. If reads are low, open Google Cloud Console → APIs & Services → **Cloud Firestore API → Quotas** for the project from step 3 and see which limit is at 100%. |
 | `指定的權限不足，無法呼叫 ScriptApp.getProjectTriggers` (`script.scriptapp`) | `appsscript.json` is missing the `https://www.googleapis.com/auth/script.scriptapp` scope. Add it (step 2), then run `installTrigger` again and click **Allow** when Google asks for the new permission. |
 | `Cloud Firestore API has not been used in project ...` | Step 3 isn't done, or the script points at the wrong project. |
 | `Firestore 403: Missing or insufficient permissions` | The Google account running the script has no role on the Firebase project. Use the account that owns it, or give it **Cloud Datastore User** in Google Cloud Console → IAM. |
