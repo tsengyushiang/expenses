@@ -53,18 +53,18 @@ Opening the dev server by LAN IP (for example `192.168.x.x:5173`) fails the same
    Until it exists, writes hang and the app reports a `timeout`.
 2. Open the **Rules** tab, paste the contents of [`firestore.rules`](firestore.rules), and click **Publish**.
 
-The rules let each signed-in user read and write only their own records:
+The rules let only the Google accounts on an email allowlist read and write, and only their own records. Firebase Auth alone doesn't restrict who can sign in: any Google account can, so the allowlist is what keeps others out. Edit the email list in the `allowed` function of [`firestore.rules`](firestore.rules) to your own address before publishing:
 
 ```
-match /users/{uid}/expenses/{id} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
+function allowed(uid) {
+  return request.auth != null
+    && request.auth.uid == uid
+    && request.auth.token.email_verified == true
+    && request.auth.token.email in ["you@gmail.com"];
 }
-match /users/{uid}/splits/{id} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
-}
-match /users/{uid}/settings/{id} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
-}
+match /users/{uid}/expenses/{id} { allow read, write: if allowed(uid); }
+match /users/{uid}/splits/{id}   { allow read, write: if allowed(uid); }
+match /users/{uid}/settings/{id} { allow read, write: if allowed(uid); }
 ```
 
 The `splits` rule covers the split amounts (待分帳) and the `settings` rule the saved form layout. If you published the rules before those features existed, publish them again or they fail with `permission-denied`.
