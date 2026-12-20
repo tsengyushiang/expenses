@@ -7,7 +7,8 @@ const router = createRouter({
     { path: '/', name: 'add', component: () => import('@/views/AddExpenseView.vue') },
     { path: '/layout', name: 'layout', component: () => import('@/views/FormLayoutView.vue') },
     { path: '/split', name: 'split', component: () => import('@/views/SplitView.vue') },
-    { path: '/search', name: 'search', component: () => import('@/views/SearchView.vue') },
+    // Search used to be its own page; it is part of records now. Keep old links working.
+    { path: '/search', redirect: (to) => ({ name: 'records', query: to.query }) },
     { path: '/records', name: 'records', component: () => import('@/views/ExpenseListView.vue') },
     {
       path: '/records/:id',

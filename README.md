@@ -110,7 +110,7 @@ It is off unless `VITE_FIREBASE_MEASUREMENT_ID` is set (in `.env.local` for `npm
 
 | Event | When |
 | --- | --- |
-| `screen_view` | each page opened (`firebase_screen`: add, records, record-detail, split, search, layout) |
+| `screen_view` | each page opened (`firebase_screen`: add, records, record-detail, split, layout) |
 | `expense_add` / `expense_edit` / `expense_delete` | a record is saved or deleted (`expense_add` has `pending_split`) |
 | `search` | a search finished (`has_keyword`, `has_date_range`, `result_count`) |
 | `summary_open` | the charts popup is opened |
@@ -142,14 +142,14 @@ The **Records** page shows one month at a time. Use ‹ › or the month picker 
 
 ## Search
 
-The **Search** page (magnifier icon in the nav) searches your whole history.
+The magnifier button on the **個人** page (the last tab, next to the month switcher) opens the search panel in place of the month view. Type keywords and/or pick a date range, then press **查詢** (or Enter). Nothing is searched, and the history isn't read, until you do. **返回** returns to the month view.
 
 - **Fuzzy:** a word still matches with a typo (`ikae` finds `ikea`), partial words match (`麥當` finds `麥當勞`), and case is ignored. Very short Chinese words must be exact, so `便堂` will not find `便當`.
 - **Several words:** separate them with spaces. All of them must match, and they can match different fields: `日常 房租` finds a 日常 record whose note says 房租.
 - **Numbers and dates are exact:** `8514`, `33,000`, `2026-12` and `2026/12/04` match amounts and dates as written, so `8514` does not also return `854`.
 - **What is searched:** every text and dropdown field of the form (as displayed), plus the amount and the date.
-- **Results:** best match first, with the match count and their total. 50 are shown at a time. The search text is in the URL (`#/search?q=...`), so opening a record and tapping **Back** returns to the same search.
-- **Cost:** Firestore has no text search, so the first visit reads the whole history (one read per record, about 3,100 now) and keeps it in memory. After that, typing costs nothing. Adding, editing or deleting a record clears the copy, and it also expires after 10 minutes, so the next visit reads it again.
+- **Results:** best match first, with the match count and their total. 50 are shown at a time. The search is in the URL (`#/records?q=...`; the old `#/search` link redirects there), so opening a record and tapping **Back** returns to the same search.
+- **Cost:** Firestore has no text search, so pressing 查詢 reads the whole history the first time (one read per record, about 3,100 now) and keeps it in memory. Searching again costs nothing while that copy lasts. While a search is showing, the month listener is closed, so the month isn't read at the same time. Adding, editing or deleting a record clears the copy, and it also expires after 10 minutes, so the next search reads it again.
 
 ## Environment variables
 
@@ -263,7 +263,7 @@ src/
 ├── composables/   useAuth, useMonthlyExpenses, useAllExpenses, useFormLayout, useAction
 ├── utils/         NTD and date formatting, month helpers, form field helpers, monthly summary, pie slices, fuzzy search
 ├── components/    layout/, ui/, expense/
-└── views/         AddExpenseView, FormLayoutView, ExpenseListView (monthly), SearchView, ExpenseDetailView
+└── views/         AddExpenseView, FormLayoutView, ExpenseListView (monthly + search), ExpenseDetailView
 ```
 
 Views and components never call Firebase directly. They go through composables, which call services.

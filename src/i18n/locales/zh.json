@@ -2,9 +2,9 @@
   "appName": "記帳",
   "nav": {
     "add": "新增",
-    "records": "紀錄",
-    "search": "搜尋",
-    "split": "待分帳"
+    "split": "待分帳",
+    "records": "個人",
+    "search": "搜尋"
   },
   "auth": {
     "login": "使用 Google 登入",
@@ -82,14 +82,15 @@
   },
   "search": {
     "placeholder": "搜尋備註、類別、金額、日期…",
+    "submit": "查詢",
+    "keyword": "關鍵字",
+    "hint": "輸入關鍵字或選擇日期區間，再按「查詢」",
     "loading": "讀取歷史紀錄中…",
-    "hint": "輸入關鍵字，可以打錯字；多個關鍵字用空白分隔。也可以只選日期區間",
-    "available": "共 {n} 筆紀錄可搜尋",
     "found": "找到 {n} 筆",
     "none": "找不到符合的紀錄",
     "more": "顯示更多（還有 {n} 筆）",
-    "start": "從",
-    "end": "到",
+    "start": "開始日期",
+    "end": "結束日期",
     "clearRange": "清除日期",
     "rangeBackwards": "開始日期不能晚於結束日期"
   },

@@ -33,7 +33,7 @@ const backTo = computed(() => {
   if (route.query.from === 'search') {
     const query = {}
     for (const k of ['q', 'start', 'end']) if (typeof route.query[k] === 'string' && route.query[k]) query[k] = route.query[k]
-    return { name: 'search', query }
+    return { name: 'records', query }
   }
   return { name: 'records', query: expense.value?.date ? { m: expense.value.date.slice(0, 7) } : {} }
 })
@@ -58,6 +58,13 @@ async function onSave(values, pending) {
   }
 }
 
+// Back is the previous page, like the browser's back button, so the list comes back as it was left.
+// Opened directly (no previous page in the app), it goes to backTo instead.
+function goBack() {
+  if (router.options.history.state.back) router.back()
+  else router.replace(backTo.value)
+}
+
 async function onDelete() {
   if (!confirm(t('message.confirmDelete'))) return
   if (await remove.run()) {
@@ -68,9 +75,9 @@ async function onDelete() {
 </script>
 
 <template>
-  <router-link :to="backTo" class="text-sm text-blue-600 hover:underline">
+  <button type="button" class="cursor-pointer text-sm text-blue-600 hover:underline" @click="goBack">
     ← {{ t('action.back') }}
-  </router-link>
+  </button>
   <StatusMessage class="mt-3 block" :status="load.status.value === 'error' ? 'error' : null" :error="load.error.value" />
   <p v-if="missing" class="mt-3 text-sm text-slate-400">{{ t('message.notFound') }}</p>
 

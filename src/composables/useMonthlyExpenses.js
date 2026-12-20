@@ -4,6 +4,7 @@ import { useAuth } from './useAuth'
 
 // Live expenses for one month. Switching month keeps showing the previous month's items
 // (with `loading` true) until the new ones arrive, so the page doesn't flash empty.
+// A falsy month (while searching) closes the listener, so nothing is read.
 export function useMonthlyExpenses(month) {
   const { uid } = useAuth()
   const items = ref([])
@@ -15,6 +16,12 @@ export function useMonthlyExpenses(month) {
     month,
     (m) => {
       stop()
+      stop = () => {}
+      if (!m) {
+        items.value = []
+        loading.value = false
+        return
+      }
       loading.value = true
       stop = subscribeExpensesByMonth(
         uid.value,
